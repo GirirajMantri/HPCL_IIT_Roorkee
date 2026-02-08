@@ -1,0 +1,15 @@
+{
+  "/_global-error/page": "/_global-error",
+  "/_not-found/page": "/_not-found",
+  "/analytics/page": "/analytics",
+  "/api/demo/route": "/api/demo",
+  "/api/leads/[id]/route": "/api/leads/[id]",
+  "/api/leads/[id]/status/route": "/api/leads/[id]/status",
+  "/api/leads/route": "/api/leads",
+  "/api/ping/route": "/api/ping",
+  "/dashboard/page": "/dashboard",
+  "/lead/[id]/page": "/lead/[id]",
+  "/leads/page": "/leads",
+  "/page": "/",
+  "/settings/page": "/settings"
+}
