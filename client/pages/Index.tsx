@@ -68,7 +68,7 @@ export default function Index() {
             </h1>
 
             <p className="mx-auto mb-10 max-w-2xl text-lg text-muted-foreground/90 sm:text-xl leading-relaxed animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-200">
-              HPCL LeadIQ bridges the discovery gap. We scan millions of data points across the web to pinpoint exactly where your next high-volume fuel deal resides.
+              HPCL UrjaSetu bridges the discovery gap. We scan millions of data points across the web to pinpoint exactly where your next high-volume fuel deal resides.
             </p>
 
             <div className="flex flex-col gap-4 sm:flex-row sm:justify-center items-center animate-in fade-in slide-in-from-bottom-10 duration-1000 delay-300">
@@ -114,7 +114,7 @@ export default function Index() {
                   ))}
                 </div>
                 <div className="text-muted-foreground/50 font-mono text-xs tracking-widest uppercase">
-                  LeadIQ Simulation Mode :: Active
+                  UrjaSetu Simulation Mode :: Active
                 </div>
               </div>
 
@@ -172,7 +172,7 @@ export default function Index() {
         <div className="container">
           <div className="mx-auto max-w-3xl text-center mb-16">
             <h2 className="mb-4 text-3xl font-bold sm:text-4xl bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent">
-              How HPCL LeadIQ Works
+              How HPCL UrjaSetu Works
             </h2>
             <p className="text-lg text-muted-foreground">
               End-to-end lead intelligence system powered by web monitoring, AI
@@ -457,7 +457,7 @@ export default function Index() {
         <div className="container">
           <div className="mx-auto max-w-3xl text-center mb-16">
             <h2 className="mb-4 text-3xl font-bold sm:text-4xl">
-              Why HPCL Needs LeadIQ
+              Why HPCL Needs UrjaSetu
             </h2>
           </div>
 
@@ -513,7 +513,7 @@ export default function Index() {
               Ready to Transform Lead Discovery?
             </h2>
             <p className="mb-8 text-lg text-muted-foreground">
-              Deploy HPCL LeadIQ today and start converting public signals into
+              Deploy HPCL UrjaSetu today and start converting public signals into
               high-confidence, actionable leads for your field officers.
             </p>
             <Link to="/dashboard">
@@ -537,7 +537,7 @@ export default function Index() {
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                 <BarChart3 className="h-5 w-5" />
               </div>
-              <span className="font-semibold">HPCL LeadIQ</span>
+              <span className="font-semibold">HPCL UrjaSetu</span>
             </div>
             <p className="text-sm text-muted-foreground">
               © 2024 HPCL. All rights reserved.

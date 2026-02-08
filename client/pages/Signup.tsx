@@ -100,7 +100,7 @@ export default function Signup() {
                 <div className="w-full max-w-md">
                     <div className="lg:hidden flex items-center gap-2 mb-8 justify-center">
                         <BarChart3 className="h-8 w-8 text-primary" />
-                        <span className="text-2xl font-bold tracking-tighter">HPCL <span className="text-primary italic">LeadIQ</span></span>
+                        <span className="text-2xl font-bold tracking-tighter">HPCL <span className="text-primary italic">UrjaSetu</span></span>
                     </div>
 
                     <Card className="border-none shadow-2xl lg:shadow-none bg-background/50 backdrop-blur-sm">

@@ -69,7 +69,7 @@ export function Header() {
           </div>
           <div className="flex flex-col">
             <span className="text-xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/70">
-              HPCL <span className="text-primary font-extrabold italic">LeadIQ</span>
+              HPCL <span className="text-primary font-extrabold italic">UrjaSetu</span>
             </span>
             <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-semibold leading-none">
               Intelligence Engine
