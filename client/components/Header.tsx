@@ -1,19 +1,47 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { BarChart3, Menu, X, Sparkles, User, LogIn } from "lucide-react";
+import { BarChart3, Menu, X, Sparkles, User, LogIn, LogOut } from "lucide-react";
 import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
+import { supabase } from "@/lib/supabase";
+import { toast } from "sonner";
 
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [session, setSession] = useState<any>(null);
   const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+
+    // Check initial session
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+    });
+
+    // Listen for auth changes
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+    });
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      subscription.unsubscribe();
+    };
   }, []);
+
+  const handleLogout = async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      toast.error("Logout failed");
+    } else {
+      toast.success("Logged out successfully");
+      navigate("/login");
+    }
+  };
 
   const navItems = [
     { name: "Home", path: "/" },
@@ -72,18 +100,32 @@ export function Header() {
 
         {/* Desktop CTA */}
         <div className="hidden md:flex items-center gap-3">
-          <Link to="/login">
-            <Button variant="ghost" size="sm" className="gap-2 hover:bg-primary/5 hover:text-primary rounded-full transition-all">
-              <LogIn className="h-4 w-4" />
-              Sign In
+          {session ? (
+            <Button
+              onClick={handleLogout}
+              variant="ghost"
+              size="sm"
+              className="gap-2 hover:bg-destructive/10 hover:text-destructive rounded-full transition-all"
+            >
+              <LogOut className="h-4 w-4" />
+              Sign Out
             </Button>
-          </Link>
-          <Link to="/signup">
-            <Button size="sm" className="rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:shadow-primary/40 hover:-translate-y-0.5 transition-all gap-2 px-5">
-              <User className="h-4 w-4" />
-              Join IQ
-            </Button>
-          </Link>
+          ) : (
+            <>
+              <Link to="/login">
+                <Button variant="ghost" size="sm" className="gap-2 hover:bg-primary/5 hover:text-primary rounded-full transition-all">
+                  <LogIn className="h-4 w-4" />
+                  Sign In
+                </Button>
+              </Link>
+              <Link to="/signup">
+                <Button size="sm" className="rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:shadow-primary/40 hover:-translate-y-0.5 transition-all gap-2 px-5">
+                  <User className="h-4 w-4" />
+                  Join IQ
+                </Button>
+              </Link>
+            </>
+          )}
         </div>
 
         {/* Mobile Menu Toggle */}
@@ -119,19 +161,35 @@ export function Header() {
                 {location.pathname === item.path && <Sparkles className="h-4 w-4" />}
               </Link>
             ))}
-            <div className="grid grid-cols-2 gap-3 pt-4 border-t border-border">
-              <Link to="/login" onClick={() => setMobileOpen(false)}>
-                <Button variant="outline" className="w-full rounded-xl gap-2 h-12">
-                  <LogIn className="h-4 w-4" />
-                  Sign In
+            <div className="pt-4 border-t border-border">
+              {session ? (
+                <Button
+                  onClick={() => {
+                    handleLogout();
+                    setMobileOpen(false);
+                  }}
+                  variant="outline"
+                  className="w-full rounded-xl gap-2 h-12 text-destructive hover:bg-destructive/10"
+                >
+                  <LogOut className="h-4 w-4" />
+                  Sign Out
                 </Button>
-              </Link>
-              <Link to="/signup" onClick={() => setMobileOpen(false)}>
-                <Button className="w-full rounded-xl gap-2 h-12 shadow-lg shadow-primary/20">
-                  <User className="h-4 w-4" />
-                  Join
-                </Button>
-              </Link>
+              ) : (
+                <div className="grid grid-cols-2 gap-3">
+                  <Link to="/login" onClick={() => setMobileOpen(false)}>
+                    <Button variant="outline" className="w-full rounded-xl gap-2 h-12">
+                      <LogIn className="h-4 w-4" />
+                      Sign In
+                    </Button>
+                  </Link>
+                  <Link to="/signup" onClick={() => setMobileOpen(false)}>
+                    <Button className="w-full rounded-xl gap-2 h-12 shadow-lg shadow-primary/20">
+                      <User className="h-4 w-4" />
+                      Join
+                    </Button>
+                  </Link>
+                </div>
+              )}
             </div>
           </nav>
         </div>

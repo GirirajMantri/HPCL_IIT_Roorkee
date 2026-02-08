@@ -47,7 +47,7 @@ export interface ProductRecomendation {
 
 export interface SourceMetadata {
   domain: string;
-  type: "news" | "tender" | "corporate" | "directory";
+  type: "news" | "tender" | "corporate" | "directory" | "ai-inference";
   trustScore: number;
   crawlFrequency: string;
   lastSync: string;

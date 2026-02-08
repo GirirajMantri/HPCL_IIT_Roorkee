@@ -28,9 +28,15 @@ import {
     CheckCircle2,
     Clock,
     BarChart3,
-    Sparkles
+    Sparkles,
+    Loader2
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useToast } from "@/components/ui/use-toast";
+import { supabase } from "@/lib/supabase";
+import { useEffect, useState } from "react";
 
 const leadTrendData = [
     { name: "Week 1", count: 12, converted: 2 },
@@ -58,8 +64,50 @@ const productData = [
 const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042", "#8884d8"];
 
 export default function Dashboard() {
+    const queryClient = useQueryClient();
+    const { toast } = useToast();
+    const [userName, setUserName] = useState("Officer");
+    const [userTerritory, setUserTerritory] = useState("National Command");
+
+    useEffect(() => {
+        const getUser = async () => {
+            const { data: { user } } = await supabase.auth.getUser();
+            if (user?.user_metadata) {
+                if (user.user_metadata.first_name) setUserName(user.user_metadata.first_name);
+                if (user.user_metadata.territory) setUserTerritory(user.user_metadata.territory);
+            }
+        };
+        getUser();
+    }, []);
+
     const { data: leads = [], isLoading } = useQuery<Lead[]>({
         queryKey: ["/api/leads"],
+    });
+
+    const scanMutation = useMutation({
+        mutationFn: async () => {
+            const res = await fetch("/api/leads/scan", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ industry: "Manufacturing" })
+            });
+            if (!res.ok) throw new Error("Failed to scan");
+            return res.json();
+        },
+        onSuccess: (data) => {
+            queryClient.invalidateQueries({ queryKey: ["/api/leads"] });
+            toast({
+                title: "AI Scan Complete",
+                description: `Successfully discovered ${data.count} new opportunities via Groq inference.`,
+            });
+        },
+        onError: () => {
+            toast({
+                variant: "destructive",
+                title: "Scan Failed",
+                description: "Could not connect to AI Engine. Please check API Key.",
+            });
+        }
     });
 
     const totalLeads = leads.length;
@@ -84,24 +132,39 @@ export default function Dashboard() {
                 <div className="mb-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
                     <div className="space-y-1">
                         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-bold uppercase tracking-widest mb-2">
-                            <Sparkles className="h-3 w-3" />
-                            National Intelligence Command
+                            <MapPin className="h-3 w-3" />
+                            {userTerritory}
                         </div>
                         <h1 className="text-4xl font-black tracking-tight flex items-center gap-3">
-                            Executive Dashboard
+                            Welcome, Officer {userName}
                         </h1>
                         <p className="text-muted-foreground text-lg font-medium">
-                            Summarizing lead discovery and conversion performance across all territories
+                            Here is your territory's lead intelligence overview
                         </p>
                     </div>
-                    <div className="group flex items-center gap-3 rounded-[20px] bg-white/5 backdrop-blur-xl border border-white/10 p-4 shadow-xl hover:bg-white/10 transition-all duration-300">
-                        <div className="h-10 w-10 flex items-center justify-center rounded-xl bg-gradient-to-br from-primary to-secondary text-primary-foreground shadow-lg group-hover:scale-110 transition-transform">
-                            <Zap className="h-5 w-5 animate-pulse" />
+                    <div className="flex items-center gap-4">
+                        <div className="group flex items-center gap-3 rounded-[20px] bg-white/5 backdrop-blur-xl border border-white/10 p-4 shadow-xl hover:bg-white/10 transition-all duration-300">
+                            <div className="h-10 w-10 flex items-center justify-center rounded-xl bg-gradient-to-br from-primary to-secondary text-primary-foreground shadow-lg group-hover:scale-110 transition-transform">
+                                <Zap className="h-5 w-5 animate-pulse" />
+                            </div>
+                            <div>
+                                <span className="text-sm font-bold block leading-none mb-1 uppercase tracking-tight">Live IQ Active</span>
+                                <span className="text-[10px] text-muted-foreground font-mono uppercase opacity-70">Latency: 14ms</span>
+                            </div>
                         </div>
-                        <div>
-                            <span className="text-sm font-bold block leading-none mb-1 uppercase tracking-tight">Live IQ Active</span>
-                            <span className="text-[10px] text-muted-foreground font-mono uppercase opacity-70">Latency: 14ms</span>
-                        </div>
+                        <Button
+                            size="lg"
+                            className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20"
+                            onClick={() => scanMutation.mutate()}
+                            disabled={scanMutation.isPending}
+                        >
+                            {scanMutation.isPending ? (
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            ) : (
+                                <Sparkles className="mr-2 h-4 w-4" />
+                            )}
+                            {scanMutation.isPending ? "Scanning..." : "Run AI Scan"}
+                        </Button>
                     </div>
                 </div>
 

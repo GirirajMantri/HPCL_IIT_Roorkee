@@ -17,8 +17,18 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { cn } from "@/lib/utils";
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
 
 export default function Index() {
+  const [session, setSession] = useState<any>(null);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+    });
+  }, []);
+
   return (
     <div className="min-h-screen bg-background selection:bg-primary selection:text-primary-foreground">
       <Header />
@@ -68,11 +78,19 @@ export default function Index() {
                   <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
                 </Button>
               </Link>
-              <Link to="/login">
-                <Button variant="ghost" size="xl" className="h-14 px-8 rounded-full text-lg font-semibold hover:bg-muted transition-all duration-300">
-                  Officer Login
-                </Button>
-              </Link>
+              {session ? (
+                <Link to="/dashboard">
+                  <Button variant="ghost" size="xl" className="h-14 px-8 rounded-full text-lg font-semibold hover:bg-muted transition-all duration-300">
+                    Go to Dashboard
+                  </Button>
+                </Link>
+              ) : (
+                <Link to="/login">
+                  <Button variant="ghost" size="xl" className="h-14 px-8 rounded-full text-lg font-semibold hover:bg-muted transition-all duration-300">
+                    Officer Login
+                  </Button>
+                </Link>
+              )}
             </div>
           </div>
 

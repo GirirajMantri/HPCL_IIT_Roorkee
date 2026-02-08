@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,23 +6,59 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { BarChart3, UserPlus, Fingerprint, Globe, Layers } from "lucide-react";
 import { toast } from "sonner";
+import { supabase } from "../lib/supabase";
 
 export default function Signup() {
     const [isLoading, setIsLoading] = useState(false);
+    const [firstName, setFirstName] = useState("");
+    const [lastName, setLastName] = useState("");
+    const [email, setEmail] = useState("");
+    const [territory, setTerritory] = useState("");
+    const [password, setPassword] = useState("");
     const navigate = useNavigate();
 
-    const handleSignup = (e: React.FormEvent) => {
+    useEffect(() => {
+        supabase.auth.getSession().then(({ data: { session } }) => {
+            if (session) {
+                navigate("/dashboard");
+            }
+        });
+    }, [navigate]);
+
+    const handleSignup = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsLoading(true);
 
-        // Simulate signup
-        setTimeout(() => {
-            setIsLoading(false);
-            toast.success("Account Created!", {
-                description: "Your officer profile is being synchronized with the national registry."
+        try {
+            const { error } = await supabase.auth.signUp({
+                email,
+                password,
+                options: {
+                    data: {
+                        first_name: firstName,
+                        last_name: lastName,
+                        territory: territory,
+                        role: "officer" // Default role
+                    }
+                }
             });
-            navigate("/dashboard");
-        }, 2000);
+
+            if (error) {
+                toast.error("Registration Failed", {
+                    description: error.message
+                });
+            } else {
+                toast.success("Account Created!", {
+                    description: "Please check your email to verify your account."
+                });
+                navigate("/login");
+            }
+        } catch (err) {
+            toast.error("An unexpected error occurred");
+            console.error(err);
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     return (
@@ -84,6 +120,8 @@ export default function Signup() {
                                             className="h-12 bg-muted/50 border-border/50 focus:border-primary transition-all"
                                             placeholder="Rajesh"
                                             required
+                                            value={firstName}
+                                            onChange={(e) => setFirstName(e.target.value)}
                                         />
                                     </div>
                                     <div className="space-y-2">
@@ -93,6 +131,8 @@ export default function Signup() {
                                             className="h-12 bg-muted/50 border-border/50 focus:border-primary transition-all"
                                             placeholder="Kumar"
                                             required
+                                            value={lastName}
+                                            onChange={(e) => setLastName(e.target.value)}
                                         />
                                     </div>
                                 </div>
@@ -104,6 +144,8 @@ export default function Signup() {
                                         placeholder="r.kumar@hpcl.in"
                                         className="h-12 bg-muted/50 border-border/50 focus:border-primary transition-all"
                                         required
+                                        value={email}
+                                        onChange={(e) => setEmail(e.target.value)}
                                     />
                                 </div>
                                 <div className="space-y-2">
@@ -113,6 +155,8 @@ export default function Signup() {
                                         placeholder="Maharashtra - Taloja Zone"
                                         className="h-12 bg-muted/50 border-border/50 focus:border-primary transition-all"
                                         required
+                                        value={territory}
+                                        onChange={(e) => setTerritory(e.target.value)}
                                     />
                                 </div>
                                 <div className="space-y-2">
@@ -122,6 +166,8 @@ export default function Signup() {
                                         type="password"
                                         className="h-12 bg-muted/50 border-border/50 focus:border-primary transition-all"
                                         required
+                                        value={password}
+                                        onChange={(e) => setPassword(e.target.value)}
                                     />
                                 </div>
                             </CardContent>

@@ -1,5 +1,6 @@
 import { RequestHandler } from "express";
 import { Lead, LeadDetail, LeadStatus } from "@shared/api";
+import { generateLeads } from "../lib/groq";
 
 // Initial mock data from the frontend
 let leads: Lead[] = [
@@ -328,3 +329,72 @@ export const handleUpdateLeadStatus: RequestHandler = (req, res) => {
     leads[leadIndex] = { ...leads[leadIndex], status };
     res.json(leads[leadIndex]);
 };
+
+export const handleScanLeads: RequestHandler = async (req, res) => {
+    try {
+        const { industry } = req.body;
+        const newLeadsRaw = await generateLeads(industry || "Manufacturing");
+
+        // Transform and add to local store
+        const newLeads: Lead[] = newLeadsRaw.map((l: any) => ({
+            ...l,
+            id: `ai-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`, // Ensure unique ID
+            status: "new",
+            territory: "Unassigned",
+            confidence: l.confidence || 0.85
+        }));
+
+        // Prepend to leads list (newest first)
+        leads = [...newLeads, ...leads];
+
+        // Populate mock details for these new leads so they don't crash the UI when clicked
+        newLeads.forEach(lead => {
+            LEAD_DETAILS[lead.id] = {
+                description: `AI Detected Opportunity: ${lead.companyName} is showing strong signals for ${lead.signal}.`,
+                subIndustry: lead.industry,
+                website: "https://www.google.com/search?q=" + encodeURIComponent(lead.companyName),
+                cin: "AI-PENDING-VERIFICATION",
+                gst: "AI-PENDING-VERIFICATION",
+                sourceTrustScore: 88,
+                sourceRegistry: {
+                    domain: "groq-intelligence-network",
+                    type: "ai-inference",
+                    trustScore: 90,
+                    crawlFrequency: "Real-time",
+                    lastSync: new Date().toISOString()
+                },
+                facilities: [],
+                signals: [{
+                    id: `sig-${lead.id}`,
+                    type: "AI_Signal",
+                    title: `AI Alert: ${lead.signal}`,
+                    source: "Groq Llama-3 Inference Engine",
+                    date: new Date().toISOString().split('T')[0],
+                    content: `Real-time web signal detected indicative of ${lead.signal}. High product fit for ${lead.products.join(", ")}.`,
+                    relevance: "High",
+                    provenance: "ai-generated"
+                }],
+                inference: {
+                    score: lead.score,
+                    confidence: lead.confidence,
+                    reasoning: ["Live signal detected via Groq API", "High keyword correlation with HPCL product portfolio"],
+                    topProducts: lead.products.map(p => ({ name: p, confidence: 90, reason: "AI Product Matching" })),
+                    uncertaintyFlag: true
+                },
+                estimations: {
+                    annualConsumption: "Estimating...",
+                    marketPotential: "Calculating...",
+                    buyingCycle: "Unknown",
+                    decisionMakers: "Unknown"
+                },
+                leads: { ...lead, nextBestAction: "Verify lead details and assign territory." }
+            };
+        });
+
+        res.json({ success: true, count: newLeads.length, leads: newLeads });
+    } catch (error) {
+        console.error("Scan failed:", error);
+        res.status(500).json({ message: "Failed to generate leads via AI" });
+    }
+};
+

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,23 +6,48 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { BarChart3, LogIn, Shield, MapPin, Zap } from "lucide-react";
 import { toast } from "sonner";
+import { supabase } from "../lib/supabase";
 
 export default function Login() {
     const [isLoading, setIsLoading] = useState(false);
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
     const navigate = useNavigate();
 
-    const handleLogin = (e: React.FormEvent) => {
+    useEffect(() => {
+        supabase.auth.getSession().then(({ data: { session } }) => {
+            if (session) {
+                navigate("/dashboard");
+            }
+        });
+    }, [navigate]);
+
+    const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsLoading(true);
 
-        // Simulate login
-        setTimeout(() => {
-            setIsLoading(false);
-            toast.success("Welcome back, Officer!", {
-                description: "Accessing National Lead Intelligence Engine..."
+        try {
+            const { error } = await supabase.auth.signInWithPassword({
+                email,
+                password,
             });
-            navigate("/dashboard");
-        }, 1500);
+
+            if (error) {
+                toast.error("Login Failed", {
+                    description: error.message
+                });
+            } else {
+                toast.success("Welcome back, Officer!", {
+                    description: "Accessing National Lead Intelligence Engine..."
+                });
+                navigate("/dashboard");
+            }
+        } catch (err) {
+            toast.error("An unexpected error occurred");
+            console.error(err);
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     return (
@@ -84,6 +109,8 @@ export default function Login() {
                                         placeholder="officer.name@hpcl.in"
                                         className="h-12 bg-muted/50 border-border/50 focus:border-primary transition-all"
                                         required
+                                        value={email}
+                                        onChange={(e) => setEmail(e.target.value)}
                                     />
                                 </div>
                                 <div className="space-y-2">
@@ -96,6 +123,8 @@ export default function Login() {
                                         type="password"
                                         className="h-12 bg-muted/50 border-border/50 focus:border-primary transition-all"
                                         required
+                                        value={password}
+                                        onChange={(e) => setPassword(e.target.value)}
                                     />
                                 </div>
                             </CardContent>

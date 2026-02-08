@@ -6,6 +6,7 @@ import {
   handleGetLeads,
   handleGetLeadById,
   handleUpdateLeadStatus,
+  handleScanLeads,
 } from "./routes/leads";
 
 export function createServer() {
@@ -28,6 +29,9 @@ export function createServer() {
   app.get("/api/leads", handleGetLeads);
   app.get("/api/leads/:id", handleGetLeadById);
   app.post("/api/leads/:id/status", handleUpdateLeadStatus);
+
+  // AI Scan API
+  app.post("/api/leads/scan", handleScanLeads);
 
   return app;
 }
