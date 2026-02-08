@@ -18,7 +18,6 @@ export interface Lead {
   status: LeadStatus;
   territory: string;
   confidence: number;
-  competitorRisk?: "Low" | "Medium" | "High";
 }
 
 export interface Facility {
@@ -86,8 +85,6 @@ export interface LeadDetail extends Lead {
     status: LeadStatus;
     territory: string;
     nextBestAction: string;
-    competitorRisk: "Low" | "Medium" | "High";
-    activeCompetitors: string[];
   };
 }
 

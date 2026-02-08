@@ -77,59 +77,9 @@ __turbopack_context__.s([
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$build$2f$polyfills$2f$process$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__ = /*#__PURE__*/ __turbopack_context__.i("[project]/node_modules/next/dist/build/polyfills/process.js [app-client] (ecmascript)");
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f40$supabase$2f$supabase$2d$js$2f$dist$2f$index$2e$mjs__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$locals$3e$__ = __turbopack_context__.i("[project]/node_modules/@supabase/supabase-js/dist/index.mjs [app-client] (ecmascript) <locals>");
 ;
-const supabaseUrl = ("TURBOPACK compile-time value", "your_supabase_url") || '';
-const supabaseAnonKey = ("TURBOPACK compile-time value", "your_supabase_anon_key") || '';
-// Avoid crashing if URL is invalid (placeholder or empty)
-const isValidUrl = supabaseUrl.startsWith('http');
-const createMockClient = ()=>{
-    const mockQuery = {
-        select: ()=>mockQuery,
-        order: ()=>mockQuery,
-        eq: ()=>mockQuery,
-        single: async ()=>({
-                data: null,
-                error: null
-            }),
-        insert: ()=>mockQuery,
-        update: ()=>mockQuery,
-        delete: ()=>mockQuery,
-        then: (onfulfilled)=>Promise.resolve({
-                data: [],
-                error: null
-            }).then(onfulfilled)
-    };
-    return {
-        auth: {
-            getSession: async ()=>({
-                    data: {
-                        session: null
-                    },
-                    error: null
-                }),
-            onAuthStateChange: ()=>({
-                    data: {
-                        subscription: {
-                            unsubscribe: ()=>{}
-                        }
-                    }
-                }),
-            signOut: async ()=>({
-                    error: null
-                }),
-            signInWithOtp: async ()=>({
-                    error: null
-                }),
-            getUser: async ()=>({
-                    data: {
-                        user: null
-                    },
-                    error: null
-                })
-        },
-        from: ()=>mockQuery
-    };
-};
-const supabase = isValidUrl ? (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f40$supabase$2f$supabase$2d$js$2f$dist$2f$index$2e$mjs__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$locals$3e$__["createClient"])(supabaseUrl, supabaseAnonKey) : createMockClient();
+const supabaseUrl = ("TURBOPACK compile-time value", "https://yepibsovfgwxwjpxvrvx.supabase.co");
+const supabaseAnonKey = ("TURBOPACK compile-time value", "sb_publishable_EwPYbKP1OFE9l7Ye1e6I7w_b4DV8EsX");
+const supabase = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f40$supabase$2f$supabase$2d$js$2f$dist$2f$index$2e$mjs__$5b$app$2d$client$5d$__$28$ecmascript$29$__$3c$locals$3e$__["createClient"])(supabaseUrl, supabaseAnonKey);
 if (typeof globalThis.$RefreshHelpers$ === 'object' && globalThis.$RefreshHelpers !== null) {
     __turbopack_context__.k.registerExports(__turbopack_context__.m, globalThis.$RefreshHelpers$);
 }
@@ -193,7 +143,7 @@ function Header() {
             return ({
                 "Header.useEffect": ()=>{
                     window.removeEventListener("scroll", handleScroll);
-                    subscription?.unsubscribe();
+                    subscription.unsubscribe();
                 }
             })["Header.useEffect"];
         }

@@ -35,7 +35,6 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { LeadDetail as LeadDetailType, LeadStatus } from "@shared/api";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
-import { cn } from "@/lib/utils";
 
 export default function LeadDetail() {
   const { id } = useParams();
@@ -537,53 +536,6 @@ export default function LeadDetail() {
                     </div>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-
-            {/* Competitive Landscape */}
-            <Card className={cn(
-              "border-l-4",
-              lead.leads?.competitorRisk === "High" ? "border-l-destructive shadow-destructive/5" :
-                lead.leads?.competitorRisk === "Medium" ? "border-l-amber-500 shadow-amber-500/5" : "border-l-blue-500 shadow-blue-500/5"
-            )}>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-lg">
-                  <ShieldCheck className="h-5 w-5 text-primary" />
-                  Competitive Landscape
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-center justify-between mb-2">
-                  <p className="text-xs font-semibold uppercase text-muted-foreground">Threat Level</p>
-                  <Badge
-                    variant={lead.leads?.competitorRisk === "High" ? "destructive" : "secondary"}
-                    className={cn(
-                      "text-[10px] px-1.5 h-4 font-black uppercase tracking-tighter",
-                      lead.leads?.competitorRisk === "Medium" && "border-amber-500/50 text-amber-600 bg-amber-50",
-                      lead.leads?.competitorRisk === "Low" && "border-blue-500/50 text-blue-600 bg-blue-50"
-                    )}
-                  >
-                    {lead.leads?.competitorRisk}
-                  </Badge>
-                </div>
-
-                {lead.leads?.activeCompetitors && lead.leads.activeCompetitors.length > 0 ? (
-                  <div className="space-y-3">
-                    <p className="text-xs text-muted-foreground italic">Detected competitors at signal location:</p>
-                    <div className="flex flex-wrap gap-2">
-                      {lead.leads.activeCompetitors.map(comp => (
-                        <div key={comp} className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-muted/50 border border-border text-xs font-bold">
-                          <AlertTriangle className="h-3 w-3 text-destructive/70" />
-                          {comp}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="p-4 rounded-2xl bg-success/5 border border-success/20 text-center">
-                    <p className="text-xs font-bold text-success/80">No active external refinery presence detected.</p>
-                  </div>
-                )}
               </CardContent>
             </Card>
 

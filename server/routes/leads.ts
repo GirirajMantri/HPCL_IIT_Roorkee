@@ -15,7 +15,6 @@ let leads: Lead[] = [
         status: "new",
         territory: "Rajesh Kumar",
         confidence: 0.94,
-        competitorRisk: "Medium",
     },
     {
         id: "2",
@@ -29,7 +28,6 @@ let leads: Lead[] = [
         status: "new",
         territory: "Priya Sharma",
         confidence: 0.87,
-        competitorRisk: "High",
     },
     {
         id: "3",
@@ -43,7 +41,6 @@ let leads: Lead[] = [
         status: "new",
         territory: "Vikram Patel",
         confidence: 0.82,
-        competitorRisk: "Low",
     },
     {
         id: "4",
@@ -57,7 +54,6 @@ let leads: Lead[] = [
         status: "new",
         territory: "Rajesh Kumar",
         confidence: 0.91,
-        competitorRisk: "Low",
     },
     {
         id: "5",
@@ -71,21 +67,6 @@ let leads: Lead[] = [
         status: "accepted",
         territory: "Rakesh Singh",
         confidence: 0.78,
-        competitorRisk: "Medium",
-    },
-    {
-        id: "6",
-        companyName: "Adani Solar Expansion",
-        industry: "Renewable Energy",
-        location: "Mundra, Gujarat",
-        signal: "New cell manufacturing unit - Industrial lubricants and fuels",
-        products: ["HSD", "LDO", "Lubricants"],
-        score: 89,
-        freshness: "10 days",
-        status: "accepted",
-        territory: "Rakesh Singh",
-        confidence: 0.89,
-        competitorRisk: "High",
     },
 ];
 
@@ -149,9 +130,7 @@ const LEAD_DETAILS: Record<string, Partial<LeadDetail>> = {
             proximity: "45km (Taloja Depot)",
             status: "new",
             territory: "Rajesh Kumar",
-            nextBestAction: "Review tender documents and prepare price bid for FY24-25 supply.",
-            competitorRisk: "Medium",
-            activeCompetitors: ["IOCL", "BPCL Direct"]
+            nextBestAction: "Review tender documents and prepare price bid for FY24-25 supply."
         }
     },
     "2": {
@@ -212,9 +191,7 @@ const LEAD_DETAILS: Record<string, Partial<LeadDetail>> = {
             proximity: "60km (Bellary Depot)",
             status: "new",
             territory: "Priya Sharma",
-            nextBestAction: "Present a volume-based discount proposal for FO supply to the new furnace unit.",
-            competitorRisk: "High",
-            activeCompetitors: ["IOCL", "JSW Internal Sourcing"]
+            nextBestAction: "Present a volume-based discount proposal for FO supply to the new furnace unit."
         }
     },
     "4": {
@@ -275,9 +252,7 @@ const LEAD_DETAILS: Record<string, Partial<LeadDetail>> = {
             proximity: "15km (Agra Depot)",
             status: "new",
             territory: "Rajesh Kumar",
-            nextBestAction: "Contact the Project Director to empanel HPCL as the primary bitumen supplier.",
-            competitorRisk: "Low",
-            activeCompetitors: ["Local Aggregators"]
+            nextBestAction: "Contact the Project Director to empanel HPCL as the primary bitumen supplier."
         }
     }
 };
@@ -332,9 +307,7 @@ export const handleGetLeadById: RequestHandler = (req, res) => {
             intent: "Detected",
             size: "Medium-Large (Est)",
             proximity: "Unknown",
-            nextBestAction: "Awaiting AI prioritization...",
-            competitorRisk: lead.competitorRisk || "Low",
-            activeCompetitors: []
+            nextBestAction: "Awaiting AI prioritization..."
         }
     };
 

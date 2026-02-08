@@ -20,7 +20,6 @@ import {
   MapPin,
   Zap,
   BarChart3,
-  AlertTriangle,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useState } from "react";
@@ -206,27 +205,12 @@ export default function Leads() {
                         {lead.location}
                       </CardDescription>
                     </div>
-                    <div className="text-right flex flex-col items-end gap-2">
+                    <div className="text-right">
                       <div className="flex items-center gap-1 text-lg font-bold text-primary">
                         {lead.score}
                         <span className="text-xs text-muted-foreground">/100</span>
                       </div>
-                      <div className="flex flex-col gap-1 items-end">
-                        <p className="text-xs text-muted-foreground">{lead.freshness}</p>
-                        {lead.competitorRisk && (
-                          <Badge
-                            variant={lead.competitorRisk === "High" ? "destructive" : lead.competitorRisk === "Medium" ? "outline" : "secondary"}
-                            className={cn(
-                              "text-[10px] px-1.5 h-4 font-black uppercase tracking-tighter",
-                              lead.competitorRisk === "Medium" && "border-amber-500/50 text-amber-600 bg-amber-50",
-                              lead.competitorRisk === "Low" && "border-blue-500/50 text-blue-600 bg-blue-50"
-                            )}
-                          >
-                            <AlertTriangle className="h-2 w-2 mr-1" />
-                            {lead.competitorRisk} Risk
-                          </Badge>
-                        )}
-                      </div>
+                      <p className="text-xs text-muted-foreground">{lead.freshness}</p>
                     </div>
                   </div>
                 </CardHeader>
