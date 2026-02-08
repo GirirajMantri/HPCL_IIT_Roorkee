@@ -84,6 +84,12 @@
       "namedRegex": "^/api/leads(?:/)?$"
     },
     {
+      "page": "/api/leads/discover",
+      "regex": "^/api/leads/discover(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/leads/discover(?:/)?$"
+    },
+    {
       "page": "/api/ping",
       "regex": "^/api/ping(?:/)?$",
       "routeKeys": {},
@@ -100,6 +106,12 @@
       "regex": "^/leads(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/leads(?:/)?$"
+    },
+    {
+      "page": "/login",
+      "regex": "^/login(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/login(?:/)?$"
     },
     {
       "page": "/settings",

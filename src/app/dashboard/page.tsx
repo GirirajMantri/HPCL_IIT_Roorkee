@@ -1,7 +1,6 @@
 "use client";
 
 import { Header } from "@/components/Header";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useQuery } from "@tanstack/react-query";
 import { Lead } from "@shared/api";
@@ -35,19 +34,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-    DialogDescription,
-    DialogFooter
-} from "@/components/ui/dialog";
-import { Textarea } from "@/components/ui/textarea";
-import { useState } from "react";
-import { toast } from "sonner";
-import { useQueryClient } from "@tanstack/react-query";
 
 const leadTrendData = [
     { name: "Week 1", count: 12, converted: 2 },
@@ -75,45 +61,9 @@ const productData = [
 const COLORS = ["#0088FE", "#00C49F", "#FFBB28", "#FF8042", "#8884d8"];
 
 export default function Dashboard() {
-    const queryClient = useQueryClient();
-    const [isDiscovering, setIsDiscovering] = useState(false);
-    const [signal, setSignal] = useState("");
-    const [isDialogOpen, setIsDialogOpen] = useState(false);
-
     const { data: leads = [], isLoading } = useQuery<Lead[]>({
         queryKey: ["/api/leads"],
     });
-
-    const handleDiscover = async () => {
-        if (!signal.trim()) return;
-
-        setIsDiscovering(true);
-        try {
-            const response = await fetch("/api/leads/discover", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ signal }),
-            });
-
-            if (!response.ok) throw new Error("Discovery failed");
-
-            const result = await response.json();
-            toast.success("Intelligence Extracted!", {
-                description: `New lead created for ${result.lead.company_name}`
-            });
-
-            // Refresh leads
-            queryClient.invalidateQueries({ queryKey: ["/api/leads"] });
-            setIsDialogOpen(false);
-            setSignal("");
-        } catch (error) {
-            toast.error("Discovery Error", {
-                description: "Failed to process market signal. Please try again."
-            });
-        } finally {
-            setIsDiscovering(false);
-        }
-    };
 
     const totalLeads = leads.length;
     const convertedLeads = leads.filter(l => l.status === "converted").length;
@@ -153,59 +103,13 @@ export default function Dashboard() {
                             Summarizing lead discovery and conversion performance across all territories
                         </p>
                     </div>
-                    <div className="flex gap-4">
-                        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                            <DialogTrigger asChild>
-                                <Button className="h-14 px-8 rounded-[22px] bg-primary hover:bg-primary/90 text-white font-black text-lg gap-3 shadow-2xl shadow-primary/20 hover:scale-[1.02] transition-all border-none">
-                                    <Zap className="h-6 w-6 fill-white" />
-                                    Discover Leads
-                                </Button>
-                            </DialogTrigger>
-                            <DialogContent className="sm:max-w-[500px] rounded-[32px] border-white/10 bg-white/5 backdrop-blur-2xl">
-                                <DialogHeader>
-                                    <DialogTitle className="text-2xl font-black italic tracking-tight">Intelligence Discovery</DialogTitle>
-                                    <DialogDescription className="text-muted-foreground font-medium">
-                                        Paste a raw market signal (news snippet, tender alert, or company update) to extract structured industrial leads using Groq AI.
-                                    </DialogDescription>
-                                </DialogHeader>
-                                <div className="py-6">
-                                    <Textarea
-                                        placeholder="e.g., 'A leading chemical manufacturer in Gujarat has announced a 500Cr expansion of their distillation unit...'"
-                                        className="min-h-[150px] rounded-2xl bg-white/5 border-white/10 focus:ring-primary focus:border-primary text-md"
-                                        value={signal}
-                                        onChange={(e) => setSignal(e.target.value)}
-                                    />
-                                </div>
-                                <DialogFooter>
-                                    <Button
-                                        className="w-full h-14 rounded-2xl bg-gradient-to-r from-primary to-secondary text-white font-black text-lg gap-2 shadow-xl"
-                                        onClick={handleDiscover}
-                                        disabled={isDiscovering || !signal.trim()}
-                                    >
-                                        {isDiscovering ? (
-                                            <>
-                                                <div className="h-5 w-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                                Analysing Signal...
-                                            </>
-                                        ) : (
-                                            <>
-                                                <Sparkles className="h-5 w-5" />
-                                                Trigger AI Extraction
-                                            </>
-                                        )}
-                                    </Button>
-                                </DialogFooter>
-                            </DialogContent>
-                        </Dialog>
-
-                        <div className="group flex items-center gap-3 rounded-[20px] bg-white/5 backdrop-blur-xl border border-white/10 p-4 shadow-xl hover:bg-white/10 transition-all duration-300">
-                            <div className="h-10 w-10 flex items-center justify-center rounded-xl bg-gradient-to-br from-primary to-secondary text-primary-foreground shadow-lg group-hover:scale-110 transition-transform">
-                                <Zap className="h-5 w-5 animate-pulse" />
-                            </div>
-                            <div>
-                                <span className="text-sm font-bold block leading-none mb-1 uppercase tracking-tight">Live IQ Active</span>
-                                <span className="text-[10px] text-muted-foreground font-mono uppercase opacity-70">Latency: 14ms</span>
-                            </div>
+                    <div className="group flex items-center gap-3 rounded-[20px] bg-white/5 backdrop-blur-xl border border-white/10 p-4 shadow-xl hover:bg-white/10 transition-all duration-300">
+                        <div className="h-10 w-10 flex items-center justify-center rounded-xl bg-gradient-to-br from-primary to-secondary text-primary-foreground shadow-lg group-hover:scale-110 transition-transform">
+                            <Zap className="h-5 w-5 animate-pulse" />
+                        </div>
+                        <div>
+                            <span className="text-sm font-bold block leading-none mb-1 uppercase tracking-tight">Live IQ Active</span>
+                            <span className="text-[10px] text-muted-foreground font-mono uppercase opacity-70">Latency: 14ms</span>
                         </div>
                     </div>
                 </div>
